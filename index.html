@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feedback – PHOTOSTAT</title>
+    <meta name="description" content="Share your feedback and suggestions with PHOTOSTAT." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --red: #ee0000;
+            --red-dark: #c40000;
+            --bg: #f2f4f8;
+            --card: #ffffff;
+            --border: #e0e4ed;
+            --text: #1a1a2e;
+            --muted: #7a7f96;
+            --radius: 12px;
+            --star: #f5a623;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            gap: 0;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: clamp(24px, 5vw, 40px);
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .08);
+            animation: fadeUp .5s ease both;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── LOGO ── */
+        .logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-wrap img {
+            height: 42px;
+            width: auto;
+            border-radius: 6px;
+            object-fit: contain;
+        }
+
+        /* ── HEADER ── */
+        .card-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: .82rem;
+            color: var(--muted);
+        }
+
+        /* ── FORM ── */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: .75rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-bottom: 5px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b0b5cc;
+            display: flex;
+            pointer-events: none;
+        }
+
+        .textarea-icon {
+            top: 12px;
+            transform: none;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            background: #f8f9fc;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: inherit;
+            font-size: .88rem;
+            padding: 10px 12px 10px 36px;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+            padding-left: 36px;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #b5b9cc;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--red);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(238, 0, 0, .09);
+        }
+
+        /* ── STAR RATING ── */
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .rating-label-text {
+            font-size: .75rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            white-space: nowrap;
+        }
+
+        .stars-wrap {
+            display: inline-flex;
+            flex-direction: row-reverse;
+            gap: 2px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .stars-wrap input[type="radio"] {
+            display: none;
+        }
+
+        .stars-wrap label {
+            font-size: 1.6rem;
+            color: #dde0ec;
+            cursor: pointer;
+            text-transform: none;
+            letter-spacing: 0;
+            line-height: 1;
+            transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), color .12s;
+        }
+
+        .stars-wrap label:hover,
+        .stars-wrap label:hover~label,
+        .stars-wrap input[type="radio"]:checked~label {
+            color: var(--star);
+        }
+
+        .stars-wrap label:hover {
+            transform: scale(1.25);
+        }
+
+        #ratingText {
+            font-size: .75rem;
+            color: var(--muted);
+            text-align: right;
+            margin-top: -8px;
+            margin-bottom: 14px;
+            min-height: 16px;
+            transition: color .2s;
+        }
+
+        /* ── SUBMIT ── */
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--red);
+            color: #fff;
+            font-family: inherit;
+            font-size: .92rem;
+            font-weight: 700;
+            letter-spacing: .03em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background .18s, transform .15s, box-shadow .18s;
+            box-shadow: 0 4px 14px rgba(238, 0, 0, .28);
+            margin-top: 4px;
+        }
+
+        .btn-submit:hover {
+            background: var(--red-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(238, 0, 0, .38);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner {
+            display: none;
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, .35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .55s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading .spinner {
+            display: block;
+        }
+
+        .loading .btn-text {
+            opacity: .7;
+        }
+
+        /* ── SUCCESS ── */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 16px 0 8px;
+            animation: fadeUp .4s ease both;
+        }
+
+        .success-screen.active {
+            display: block;
+        }
+
+        .check-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #e9faf2;
+            border: 2px solid #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            animation: popIn .4s cubic-bezier(.34, 1.56, .64, 1) .05s both;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .check-circle svg {
+            width: 28px;
+            height: 28px;
+            fill: none;
+            stroke: #10b981;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .success-screen h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .success-screen p {
+            font-size: .83rem;
+            color: var(--muted);
+            line-height: 1.55;
+            margin-bottom: 20px;
+        }
+
+        .btn-another {
+            padding: 9px 22px;
+            background: transparent;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: .83rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .18s, background .18s;
+        }
+
+        .btn-another:hover {
+            border-color: var(--red);
+            background: #fff5f5;
+        }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #fff;
+            border: 1.5px solid;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: .82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 9999;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
+            opacity: 0;
+            transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        #toast.success {
+            border-color: #10b981;
+            color: #047857;
+        }
+
+        #toast.error {
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+
+        /* ── FOOTER ── */
+        .site-footer {
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            padding: 14px 0 4px;
+            border-top: 1px solid var(--border);
+            margin-top: 16px;
+        }
+
+        .site-footer p {
+            font-size: .75rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .site-footer a {
+            color: var(--red);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .site-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 480px) {
+            .card {
+                border-radius: 16px;
+            }
+
+            .rating-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .stars-wrap {
+                justify-content: flex-start;
+            }
+
+            #ratingText {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <!-- Logo -->
+        <div class="logo-wrap">
+            <img src="logo.png" alt="PHOTOSTAT Logo" />
+        </div>
+
+        <!-- Header -->
+        <div class="card-header">
+            <h1>Share Your Feedback</h1>
+            <p class="subtitle">We value your thoughts and suggestions</p>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="success-screen" id="successScreen">
+            <div class="check-circle">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+            </div>
+            <h2>Thank You!</h2>
+            <p>Your feedback has been sent successfully.<br>We appreciate your time!</p>
+            <button class="btn-another" onclick="resetForm()">Submit Another Response</button>
+        </div>
+
+        <!-- Form -->
+        <form id="feedbackForm" novalidate>
+
+            <!-- Name -->
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </span>
+                    <input type="text" id="name" name="name" placeholder="John Doe" required autocomplete="name" />
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,13 2,6" />
+                        </svg>
+                    </span>
+                    <input type="email" id="email" name="email" placeholder="john@example.com" required
+                        autocomplete="email" />
+                </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.18 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.1a16 16 0 0 0 6 6l.46-.46a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 15.92z" />
+                        </svg>
+                    </span>
+                    <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" />
+                </div>
+            </div>
+
+            <!-- Rating -->
+            <div class="rating-row">
+                <span class="rating-label-text">Rating</span>
+                <div class="stars-wrap" role="radiogroup" aria-label="Star rating">
+                    <input type="radio" id="star5" name="rating" value="5" />
+                    <label for="star5" title="Excellent">&#9733;</label>
+                    <input type="radio" id="star4" name="rating" value="4" />
+                    <label for="star4" title="Good">&#9733;</label>
+                    <input type="radio" id="star3" name="rating" value="3" />
+                    <label for="star3" title="Average">&#9733;</label>
+                    <input type="radio" id="star2" name="rating" value="2" />
+                    <label for="star2" title="Poor">&#9733;</label>
+                    <input type="radio" id="star1" name="rating" value="1" />
+                    <label for="star1" title="Terrible">&#9733;</label>
+                </div>
+            </div>
+            <p id="ratingText"></p>
+
+            <!-- Feedback -->
+            <div class="form-group">
+                <label for="feedback">Feedback / Suggestions</label>
+                <div class="input-wrap">
+                    <span class="input-icon textarea-icon">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </span>
+                    <textarea id="feedback" name="feedback" placeholder="Tell us what you think…" required></textarea>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <span class="spinner"></span>
+                <span class="btn-text">Send Feedback</span>
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast">
+        <span class="toast-icon"></span>
+        <span class="toast-msg"></span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; Copyright 2026 <strong>Royal Photostat</strong>. All rights reserved.</p>
+        <p style="margin-top:3px;">Made with &#10084; by Rithin Shibu John</p>
+    </footer>
+
+    <script>
+        /* ============================================================
+           ⚙️  EMAILJS CONFIG — Replace with your actual values
+        ============================================================ */
+        const EMAILJS_PUBLIC_KEY = 'Wajpif2Iob5Yu5w27';
+        const EMAILJS_SERVICE_ID = 'service_hxv62x7';
+        const EMAILJS_TEMPLATE_ID = 'template_8b0u8y2';
+        /* ============================================================ */
+
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+        // Star rating labels
+        const ratingLabels = ['', 'Terrible', 'Poor', 'Average', 'Good', 'Excellent'];
+        document.querySelectorAll('input[name="rating"]').forEach(input => {
+            input.addEventListener('change', () => {
+                const rt = document.getElementById('ratingText');
+                rt.textContent = ratingLabels[input.value] + ' – ' + input.value + '/5';
+                rt.style.color = '#f5a623';
+            });
+        });
+
+        // Toast
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.className = `show ${type}`;
+            t.querySelector('.toast-icon').textContent = type === 'success' ? '✓' : '✗';
+            t.querySelector('.toast-msg').textContent = msg;
+            setTimeout(() => { t.className = ''; }, 3500);
+        }
+
+        // Submit
+        document.getElementById('feedbackForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const feedback = document.getElementById('feedback').value.trim();
+            const ratingEl = document.querySelector('input[name="rating"]:checked');
+            const rating = ratingEl ? `${ratingEl.value}/5` : 'Not rated';
+
+            if (!name) { showToast('Please enter your name.', 'error'); return; }
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showToast('Please enter a valid email.', 'error');
+                return;
+            }
+            if (!feedback) { showToast('Please enter your feedback.', 'error'); return; }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.classList.add('loading');
+
+            try {
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    from_name: name,
+                    from_email: email,
+                    phone_number: phone || 'Not provided',
+                    rating,
+                    message: feedback,
+                });
+                document.getElementById('feedbackForm').style.display = 'none';
+                document.getElementById('successScreen').classList.add('active');
+                showToast('Feedback sent!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to send. Try again.', 'error');
+                btn.disabled = false;
+                btn.classList.remove('loading');
+            }
+        });
+
+        function resetForm() {
+            document.getElementById('feedbackForm').reset();
+            document.getElementById('feedbackForm').style.display = 'block';
+            document.getElementById('successScreen').classList.remove('active');
+            document.getElementById('ratingText').textContent = '';
+            document.getElementById('ratingText').style.color = '';
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = false;
+            btn.classList.remove('loading');
+        }
+    </script>
+
+</body>
+
+</html>
